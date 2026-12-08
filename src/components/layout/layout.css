@@ -1,0 +1,111 @@
+﻿/* Mobile first: phone layout is the default. */
+.app-shell {
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: none;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: var(--space-3);
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--color-purple);
+  background: var(--color-lavender);
+}
+
+.app-content {
+  padding: var(--space-3);
+  padding-bottom: 96px; /* keeps content clear of the bottom bar */
+  max-width: 900px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  background: var(--color-surface);
+  box-shadow: 0 -2px 12px rgba(91, 75, 138, 0.15);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-text-muted);
+}
+
+.bottom-link.active {
+  color: var(--color-purple);
+  background: var(--color-lavender);
+}
+
+.bottom-icon {
+  font-size: 1.3rem;
+}
+
+/* Tablet and desktop: sidebar replaces the bottom bar. */
+@media (min-width: 768px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: var(--space-3);
+    background: var(--color-lavender);
+    overflow-y: auto;
+  }
+
+  .brand {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--color-purple);
+    padding: var(--space-2) var(--space-2) var(--space-3);
+  }
+
+  .sidebar-link {
+    display: block;
+    padding: 12px var(--space-3);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .sidebar-link.active {
+    background: var(--color-surface);
+    color: var(--color-purple);
+    box-shadow: var(--shadow-card);
+  }
+
+  .bottom-nav,
+  .app-header {
+    display: none;
+  }
+
+  .app-content {
+    padding: var(--space-4);
+  }
+}

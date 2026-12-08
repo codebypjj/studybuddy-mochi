@@ -1,23 +1,36 @@
-﻿import { useState } from 'react'
-import { APP_NAME } from './lib/appInfo.js'
-import Card from './components/ui/Card.jsx'
-import Button from './components/ui/Button.jsx'
-import ProgressBar from './components/ui/ProgressBar.jsx'
+﻿import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
+import AppLayout from './components/layout/AppLayout.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
+import SubjectsPage from './pages/SubjectsPage.jsx'
+import TasksPage from './pages/TasksPage.jsx'
+import PlannerPage from './pages/PlannerPage.jsx'
+import ReviewCenterPage from './pages/ReviewCenterPage.jsx'
+import TrackerPage from './pages/TrackerPage.jsx'
+import MockExamsPage from './pages/MockExamsPage.jsx'
+import AnalyticsPage from './pages/AnalyticsPage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
+import MorePage from './pages/MorePage.jsx'
 
-// TEMPORARY test page: it will be replaced by the real layout in the next milestone.
 export default function App() {
-  const [progress, setProgress] = useState(30)
-
   return (
-    <main style={{ padding: 'var(--space-3)', maxWidth: 480 }}>
-      <h1>Welcome to {APP_NAME}</h1>
-      <Card>
-        <ProgressBar value={progress} label="Task progress" />
-        <div style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
-          <Button onClick={() => setProgress(progress + 10)}>Add 10%</Button>
-          <Button variant="soft" onClick={() => setProgress(0)}>Reset</Button>
-        </div>
-      </Card>
-    </main>
+    <HashRouter>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="subjects" element={<SubjectsPage />} />
+          <Route path="tasks" element={<TasksPage />} />
+          <Route path="planner" element={<PlannerPage />} />
+          <Route path="review-center" element={<ReviewCenterPage />} />
+          <Route path="tracker" element={<TrackerPage />} />
+          <Route path="mock-exams" element={<MockExamsPage />} />
+          <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="more" element={<MorePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </HashRouter>
   )
 }
