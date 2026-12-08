@@ -1,0 +1,29 @@
+﻿:root {
+  /* Brand colors */
+  --color-cream: #fff8ee;
+  --color-lavender: #e8e1f7;
+  --color-lavender-strong: #cbbdef;
+  --color-pink: #fcd5e3;
+  --color-purple: #5b4b8a;
+  --color-purple-soft: #8272b3;
+  --color-text: #3a3352;
+  --color-text-muted: #6e6688;
+  --color-surface: #ffffff;
+
+  /* Status and priority colors */
+  --color-low: #8fcfb0;
+  --color-medium: #f4c778;
+  --color-high: #ee8fa5;
+
+  /* Shape and spacing */
+  --radius-card: 20px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --shadow-card: 0 4px 14px rgba(91, 75, 138, 0.12);
+
+  /* Typography */
+  --font-main: ui-rounded, 'Nunito', 'Segoe UI', system-ui, sans-serif;
+}
