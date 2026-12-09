@@ -16,10 +16,95 @@
 }
 
 .subject-row {
-  padding: var(--space-3) 0;
+  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--color-lavender);
+}
+
+.subject-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.subject-name {
   font-weight: 700;
   color: var(--color-purple);
+  overflow-wrap: anywhere;
+}
+
+.subject-name.archived {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.row-actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-purple-soft);
+  cursor: pointer;
+}
+
+.icon-btn:active {
+  background: var(--color-lavender);
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--color-lavender-strong);
+  outline-offset: 1px;
+}
+
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rename-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.rename-field {
+  flex: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.list-heading {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1rem;
+  color: var(--color-text-muted);
+}
+
+.link-btn {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-purple-soft);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .empty-state {

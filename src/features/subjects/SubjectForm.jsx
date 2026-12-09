@@ -25,7 +25,7 @@ export default function SubjectForm({ onCreate }) {
       // 23505 = unique violation: she already has a subject with this name.
       setErrorMessage(
         err.code === '23505'
-          ? 'You already have a subject with that name.'
+          ? 'You already have a subject with that name (it may be archived).'
           : 'Could not save the subject. Please try again.',
       )
     } finally {
@@ -56,3 +56,4 @@ export default function SubjectForm({ onCreate }) {
     </form>
   )
 }
+
