@@ -8,7 +8,11 @@ import {
   renameSubject,
   setSubjectArchived,
 } from '../features/subjects/subjects.api.js'
-import { createTopic } from '../features/subjects/topics.api.js'
+import {
+  createTopic,
+  setTopicCompleted,
+  setTopicArchived,
+} from '../features/subjects/topics.api.js'
 import { useSubjects } from '../features/subjects/useSubjects.js'
 import { useTopics } from '../features/subjects/useTopics.js'
 import '../features/subjects/subjects.css'
@@ -35,6 +39,16 @@ export default function SubjectsPage() {
 
   async function handleAddTopic(subjectId, name) {
     await createTopic(subjectId, name)
+    reloadTopics()
+  }
+
+  async function handleToggleTopic(id, isCompleted) {
+    await setTopicCompleted(id, isCompleted)
+    reloadTopics()
+  }
+
+  async function handleSetTopicArchived(id, isArchived) {
+    await setTopicArchived(id, isArchived)
     reloadTopics()
   }
 
@@ -95,6 +109,8 @@ export default function SubjectsPage() {
               onRename={handleRename}
               onSetArchived={handleSetArchived}
               onAddTopic={handleAddTopic}
+              onToggleTopic={handleToggleTopic}
+              onSetTopicArchived={handleSetTopicArchived}
             />
           ))}
         </ul>

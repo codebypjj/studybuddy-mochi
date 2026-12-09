@@ -26,3 +26,28 @@ export async function createTopic(subjectId, name) {
   if (error) throw error
   return data
 }
+
+// .select().single() makes an update that matched no row fail loudly.
+export async function setTopicCompleted(id, isCompleted) {
+  const { data, error } = await supabase
+    .from('topics')
+    .update({ is_completed: isCompleted })
+    .eq('id', id)
+    .select(TOPIC_COLUMNS)
+    .single()
+
+  if (error) throw error
+  return data
+}
+
+export async function setTopicArchived(id, isArchived) {
+  const { data, error } = await supabase
+    .from('topics')
+    .update({ is_archived: isArchived })
+    .eq('id', id)
+    .select(TOPIC_COLUMNS)
+    .single()
+
+  if (error) throw error
+  return data
+}

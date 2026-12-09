@@ -1,12 +1,21 @@
 ﻿import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
+import TopicRow from './TopicRow.jsx'
 
-export default function TopicList({ subjectName, topics, onAdd }) {
+export default function TopicList({
+  subjectName,
+  topics,
+  onAdd,
+  onToggleCompleted,
+  onSetArchived,
+}) {
   const [name, setName] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [saving, setSaving] = useState(false)
+  const [showArchived, setShowArchived] = useState(false)
 
   const activeTopics = topics.filter((topic) => !topic.is_archived)
+  const archivedTopics = topics.filter((topic) => topic.is_archived)
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -41,9 +50,12 @@ export default function TopicList({ subjectName, topics, onAdd }) {
       ) : (
         <ul className="topic-list">
           {activeTopics.map((topic) => (
-            <li key={topic.id} className="topic-row">
-              {topic.name}
-            </li>
+            <TopicRow
+              key={topic.id}
+              topic={topic}
+              onToggleCompleted={onToggleCompleted}
+              onSetArchived={onSetArchived}
+            />
           ))}
         </ul>
       )}
@@ -68,6 +80,33 @@ export default function TopicList({ subjectName, topics, onAdd }) {
         <p className="form-error" role="alert">
           {errorMessage}
         </p>
+      )}
+
+      {archivedTopics.length > 0 && (
+        <div>
+          <button
+            type="button"
+            className="link-btn"
+            aria-expanded={showArchived}
+            onClick={() => setShowArchived((shown) => !shown)}
+          >
+            {showArchived
+              ? 'Hide archived topics'
+              : `Show archived topics (${archivedTopics.length})`}
+          </button>
+          {showArchived && (
+            <ul className="topic-list">
+              {archivedTopics.map((topic) => (
+                <TopicRow
+                  key={topic.id}
+                  topic={topic}
+                  onToggleCompleted={onToggleCompleted}
+                  onSetArchived={onSetArchived}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </div>
   )

@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from 'lucide-react'
+import ProgressBar from '../../components/ui/ProgressBar.jsx'
 import TopicList from './TopicList.jsx'
 
 export default function SubjectItem({
@@ -16,6 +17,8 @@ export default function SubjectItem({
   onRename,
   onSetArchived,
   onAddTopic,
+  onToggleTopic,
+  onSetTopicArchived,
 }) {
   const [editing, setEditing] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -23,7 +26,10 @@ export default function SubjectItem({
   const [errorMessage, setErrorMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const activeTopicCount = topics.filter((topic) => !topic.is_archived).length
+  // Progress counts only active (non-archived) topics.
+  const activeTopics = topics.filter((topic) => !topic.is_archived)
+  const completedCount = activeTopics.filter((topic) => topic.is_completed).length
+  const percent = activeTopics.length === 0 ? 0 : (completedCount / activeTopics.length) * 100
 
   function startEditing() {
     setDraft(subject.name)
@@ -158,6 +164,15 @@ export default function SubjectItem({
 
       {!subject.is_archived && (
         <>
+          {activeTopics.length > 0 && (
+            <div className="subject-progress">
+              <ProgressBar
+                value={percent}
+                label={`${completedCount} of ${activeTopics.length} topics done`}
+              />
+            </div>
+          )}
+
           <button
             type="button"
             className="link-btn topics-toggle"
@@ -169,7 +184,7 @@ export default function SubjectItem({
             ) : (
               <ChevronRight size={18} aria-hidden="true" />
             )}
-            Topics ({activeTopicCount})
+            Topics ({activeTopics.length})
           </button>
 
           {expanded && (
@@ -177,6 +192,8 @@ export default function SubjectItem({
               subjectName={subject.name}
               topics={topics}
               onAdd={(name) => onAddTopic(subject.id, name)}
+              onToggleCompleted={onToggleTopic}
+              onSetArchived={onSetTopicArchived}
             />
           )}
         </>
