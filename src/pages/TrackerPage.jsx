@@ -1,12 +1,8 @@
-﻿import Card from '../components/ui/Card.jsx'
-
-export default function TrackerPage() {
+﻿export default function TrackerPage() {
   return (
     <div>
       <h1>Study Tracker</h1>
-      <Card>
-        <p>Coming soon.</p>
-      </Card>
+      <p className="muted">Coming soon.</p>
     </div>
   )
 }

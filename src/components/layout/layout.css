@@ -11,9 +11,12 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  padding: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   color: var(--color-purple);
   background: var(--color-lavender);
 }
@@ -32,7 +35,7 @@
   z-index: 10;
   display: flex;
   background: var(--color-surface);
-  box-shadow: 0 -2px 12px rgba(91, 75, 138, 0.15);
+  border-top: 1px solid var(--color-lavender);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -55,8 +58,27 @@
   background: var(--color-lavender);
 }
 
-.bottom-icon {
-  font-size: 1.3rem;
+.more-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-lavender);
+}
+
+.more-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  border-bottom: 1px solid var(--color-lavender);
+  text-decoration: none;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.mascot-greeting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 /* Tablet and desktop: sidebar replaces the bottom bar. */
@@ -79,16 +101,21 @@
   }
 
   .brand {
-    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 1.25rem;
     font-weight: 800;
     color: var(--color-purple);
     padding: var(--space-2) var(--space-2) var(--space-3);
   }
 
   .sidebar-link {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
     padding: 12px var(--space-3);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-card);
     text-decoration: none;
     font-weight: 700;
     color: var(--color-text);
@@ -97,7 +124,6 @@
   .sidebar-link.active {
     background: var(--color-surface);
     color: var(--color-purple);
-    box-shadow: var(--shadow-card);
   }
 
   .bottom-nav,

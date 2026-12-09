@@ -1,12 +1,8 @@
-﻿import Card from '../components/ui/Card.jsx'
-
-export default function ReviewCenterPage() {
+﻿export default function ReviewCenterPage() {
   return (
     <div>
       <h1>Review Center Schedule</h1>
-      <Card>
-        <p>Coming soon.</p>
-      </Card>
+      <p className="muted">Coming soon.</p>
     </div>
   )
 }

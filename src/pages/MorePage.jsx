@@ -1,6 +1,5 @@
 ﻿import { Link } from 'react-router-dom'
 import { NAV_ITEMS } from '../app/navItems.js'
-import Card from '../components/ui/Card.jsx'
 
 export default function MorePage() {
   const moreItems = NAV_ITEMS.filter((item) => !item.bottom)
@@ -8,14 +7,16 @@ export default function MorePage() {
   return (
     <div>
       <h1>More</h1>
-      <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
-        {moreItems.map((item) => (
-          <Link key={item.path} to={item.path} style={{ textDecoration: 'none', color: 'inherit' }}>
-            <Card>
-              <span aria-hidden="true">{item.icon}</span> {item.label}
-            </Card>
-          </Link>
-        ))}
+      <div className="more-list">
+        {moreItems.map((item) => {
+          const Icon = item.icon
+          return (
+            <Link key={item.path} to={item.path} className="more-link">
+              <Icon size={22} aria-hidden="true" />
+              {item.label}
+            </Link>
+          )
+        })}
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 ﻿import { NavLink, useLocation } from 'react-router-dom'
+import { Ellipsis } from 'lucide-react'
 import { NAV_ITEMS } from '../../app/navItems.js'
 
 export default function BottomNav() {
@@ -12,19 +13,22 @@ export default function BottomNav() {
 
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
-      {bottomItems.map((item) => (
-        <NavLink
-          key={item.path}
-          to={item.path}
-          end={item.path === '/'}
-          className={({ isActive }) => `bottom-link${isActive ? ' active' : ''}`}
-        >
-          <span className="bottom-icon" aria-hidden="true">{item.icon}</span>
-          {item.short}
-        </NavLink>
-      ))}
+      {bottomItems.map((item) => {
+        const Icon = item.icon
+        return (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            end={item.path === '/'}
+            className={({ isActive }) => `bottom-link${isActive ? ' active' : ''}`}
+          >
+            <Icon size={22} aria-hidden="true" />
+            {item.short}
+          </NavLink>
+        )
+      })}
       <NavLink to="/more" className={`bottom-link${onMoreSection ? ' active' : ''}`}>
-        <span className="bottom-icon" aria-hidden="true">⋯</span>
+        <Ellipsis size={22} aria-hidden="true" />
         More
       </NavLink>
     </nav>

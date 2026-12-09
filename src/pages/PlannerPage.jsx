@@ -1,12 +1,8 @@
-﻿import Card from '../components/ui/Card.jsx'
-
-export default function PlannerPage() {
+﻿export default function PlannerPage() {
   return (
     <div>
-      <h1>Study Planner</h1>
-      <Card>
-        <p>Coming soon.</p>
-      </Card>
+      <h1>Planner</h1>
+      <p className="muted">Coming soon.</p>
     </div>
   )
 }
