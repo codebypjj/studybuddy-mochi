@@ -8,11 +8,14 @@ import {
   renameSubject,
   setSubjectArchived,
 } from '../features/subjects/subjects.api.js'
+import { createTopic } from '../features/subjects/topics.api.js'
 import { useSubjects } from '../features/subjects/useSubjects.js'
+import { useTopics } from '../features/subjects/useTopics.js'
 import '../features/subjects/subjects.css'
 
 export default function SubjectsPage() {
   const { subjects, loading, error, reload } = useSubjects()
+  const { topics, error: topicsError, reload: reloadTopics } = useTopics()
   const [showArchived, setShowArchived] = useState(false)
 
   async function handleCreate(name) {
@@ -30,8 +33,20 @@ export default function SubjectsPage() {
     reload()
   }
 
+  async function handleAddTopic(subjectId, name) {
+    await createTopic(subjectId, name)
+    reloadTopics()
+  }
+
   const activeSubjects = subjects.filter((subject) => !subject.is_archived)
   const archivedSubjects = subjects.filter((subject) => subject.is_archived)
+
+  // Group all topics by subject once, so each row can look its own up.
+  const topicsBySubject = {}
+  for (const topic of topics) {
+    if (!topicsBySubject[topic.subject_id]) topicsBySubject[topic.subject_id] = []
+    topicsBySubject[topic.subject_id].push(topic)
+  }
 
   return (
     <div>
@@ -45,6 +60,15 @@ export default function SubjectsPage() {
         <div role="alert">
           <p className="form-error">Could not load your subjects.</p>
           <Button variant="soft" onClick={reload}>
+            Try again
+          </Button>
+        </div>
+      )}
+
+      {!loading && !error && topicsError && (
+        <div role="alert">
+          <p className="form-error">Could not load your topics.</p>
+          <Button variant="soft" onClick={reloadTopics}>
             Try again
           </Button>
         </div>
@@ -67,8 +91,10 @@ export default function SubjectsPage() {
             <SubjectItem
               key={subject.id}
               subject={subject}
+              topics={topicsBySubject[subject.id] ?? []}
               onRename={handleRename}
               onSetArchived={handleSetArchived}
+              onAddTopic={handleAddTopic}
             />
           ))}
         </ul>

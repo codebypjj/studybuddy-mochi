@@ -123,3 +123,43 @@
     grid-column: 1 / -1;
   }
 }
+
+.topics-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 400;
+  text-decoration: none;
+  color: var(--color-text-muted);
+}
+
+.topic-section {
+  margin: 0 0 var(--space-2) var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-lavender);
+}
+
+.topic-empty {
+  margin: 0 0 var(--space-2);
+}
+
+.topic-list {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+}
+
+.topic-row {
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+
+.topic-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.topic-field {
+  flex: 1;
+}

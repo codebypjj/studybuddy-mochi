@@ -1,11 +1,29 @@
 ﻿import { useState } from 'react'
-import { Pencil, Archive, ArchiveRestore, Check, X } from 'lucide-react'
+import {
+  Pencil,
+  Archive,
+  ArchiveRestore,
+  Check,
+  X,
+  ChevronDown,
+  ChevronRight,
+} from 'lucide-react'
+import TopicList from './TopicList.jsx'
 
-export default function SubjectItem({ subject, onRename, onSetArchived }) {
+export default function SubjectItem({
+  subject,
+  topics = [],
+  onRename,
+  onSetArchived,
+  onAddTopic,
+}) {
   const [editing, setEditing] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const [draft, setDraft] = useState(subject.name)
   const [errorMessage, setErrorMessage] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const activeTopicCount = topics.filter((topic) => !topic.is_archived).length
 
   function startEditing() {
     setDraft(subject.name)
@@ -131,10 +149,37 @@ export default function SubjectItem({ subject, onRename, onSetArchived }) {
           </button>
         </div>
       </div>
+
       {errorMessage && (
         <p className="form-error" role="alert">
           {errorMessage}
         </p>
+      )}
+
+      {!subject.is_archived && (
+        <>
+          <button
+            type="button"
+            className="link-btn topics-toggle"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {expanded ? (
+              <ChevronDown size={18} aria-hidden="true" />
+            ) : (
+              <ChevronRight size={18} aria-hidden="true" />
+            )}
+            Topics ({activeTopicCount})
+          </button>
+
+          {expanded && (
+            <TopicList
+              subjectName={subject.name}
+              topics={topics}
+              onAdd={(name) => onAddTopic(subject.id, name)}
+            />
+          )}
+        </>
       )}
     </li>
   )
