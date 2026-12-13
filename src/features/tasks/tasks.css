@@ -110,3 +110,57 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ---- Task actions (8b) ---- */
+
+.task-row .task-form {
+  margin-bottom: 0;
+}
+
+.task-row-main {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-2);
+  align-items: start;
+}
+
+.task-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px 0 -10px -10px;
+  cursor: pointer;
+}
+
+.task-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-purple);
+}
+
+.task-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.task-error {
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .task-row-main {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .task-actions {
+    grid-column: 3;
+    grid-row: 1;
+    margin-top: 0;
+  }
+}

@@ -68,3 +68,31 @@ h1, h2, h3 {
   font-size: 0.9rem;
 }
 
+
+/* Shared icon-only button (44px touch target) */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-purple-soft);
+  cursor: pointer;
+}
+
+.icon-btn:active {
+  background: var(--color-lavender);
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--color-lavender-strong);
+  outline-offset: 1px;
+}
+
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
