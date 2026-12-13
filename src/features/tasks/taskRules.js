@@ -138,3 +138,60 @@ export function normalizeTaskInput(form) {
     },
   }
 }
+
+// ---------------------------------------------------------------------------
+// Task actions (Milestone 8b)
+// ---------------------------------------------------------------------------
+
+// Error code used when an update or delete matched no row: the task was already
+// deleted (for example from another device), or is not visible to this user.
+export const TASK_NOT_FOUND_CODE = 'TASK_NOT_FOUND'
+
+// The only columns the edit form owns. Status, completed_at and the planner
+// columns are deliberately NOT here, so editing can never overwrite them.
+const EDITABLE_FIELDS = ['title', 'notes', 'priority', 'due_date', 'subject_id', 'topic_id']
+
+export function pickEditableFields(fields) {
+  return Object.fromEntries(
+    EDITABLE_FIELDS.filter((name) => Object.hasOwn(fields, name)).map((name) => [name, fields[name]]),
+  )
+}
+
+// The database requires: status = 'completed'  <=>  completed_at is not null.
+// So a status change must ALWAYS send both columns together. This is the one
+// place that builds that pair. completed_at is a real moment in time (not a
+// calendar date), so a UTC ISO timestamp is the correct format here.
+export function buildStatusChange(status, now = new Date()) {
+  if (!Object.hasOwn(STATUS_LABELS, status)) {
+    throw new Error(`Unknown task status: ${status}`)
+  }
+  return {
+    status,
+    completed_at: status === 'completed' ? now.toISOString() : null,
+  }
+}
+
+// Turns a saved task into the shape the form uses (empty string instead of null).
+export function taskToFormValues(task) {
+  return {
+    title: task.title,
+    subjectId: task.subject_id ?? '',
+    topicId: task.topic_id ?? '',
+    priority: task.priority,
+    dueDate: task.due_date ?? '',
+    notes: task.notes ?? '',
+  }
+}
+
+// True when saving `fields` (from normalizeTaskInput) would change nothing,
+// so the app can skip a pointless request.
+export function isTaskUnchanged(task, fields) {
+  return (
+    task.title === fields.title &&
+    (task.notes ?? null) === fields.notes &&
+    task.priority === fields.priority &&
+    (task.due_date ?? null) === fields.due_date &&
+    (task.subject_id ?? null) === fields.subject_id &&
+    (task.topic_id ?? null) === fields.topic_id
+  )
+}

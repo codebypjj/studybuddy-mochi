@@ -2,7 +2,9 @@
 import Button from '../../components/ui/Button.jsx'
 import {
   normalizeTaskInput,
+  taskToFormValues,
   PRIORITY_LABELS,
+  TASK_NOT_FOUND_CODE,
   TITLE_MAX_LENGTH,
   NOTES_MAX_LENGTH,
 } from './taskRules.js'
@@ -16,15 +18,30 @@ const EMPTY_FORM = {
   notes: '',
 }
 
-export default function TaskForm({ subjects, topics, onSubmit, onCancel }) {
-  const [form, setForm] = useState(EMPTY_FORM)
+// Used for both creating a task (no initialTask) and editing one (initialTask given).
+export default function TaskForm({
+  subjects,
+  topics,
+  initialTask = null,
+  submitLabel = 'Add task',
+  onSubmit,
+  onCancel,
+}) {
+  const [form, setForm] = useState(() =>
+    initialTask ? taskToFormValues(initialTask) : EMPTY_FORM,
+  )
   const [errorMessage, setErrorMessage] = useState('')
   const [saving, setSaving] = useState(false)
 
-  // Archived subjects and topics are hidden from the pickers.
-  const subjectOptions = subjects.filter((subject) => !subject.is_archived)
+  // Archived subjects and topics are hidden from the pickers, except the ones this
+  // task already uses, so editing an old task never silently drops its link.
+  const subjectOptions = subjects.filter(
+    (subject) => !subject.is_archived || subject.id === initialTask?.subject_id,
+  )
   const topicOptions = topics.filter(
-    (topic) => topic.subject_id === form.subjectId && !topic.is_archived,
+    (topic) =>
+      topic.subject_id === form.subjectId &&
+      (!topic.is_archived || topic.id === initialTask?.topic_id),
   )
 
   function updateField(field, value) {
@@ -38,6 +55,7 @@ export default function TaskForm({ subjects, topics, onSubmit, onCancel }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (saving) return
     setErrorMessage('')
 
     const { value, error } = normalizeTaskInput(form)
@@ -49,15 +67,19 @@ export default function TaskForm({ subjects, topics, onSubmit, onCancel }) {
     setSaving(true)
     try {
       await onSubmit(value)
-      setForm(EMPTY_FORM)
+      if (!initialTask) setForm(EMPTY_FORM)
     } catch (err) {
-      console.error('Could not create task:', err)
-      // 23503 = foreign key violation: the subject or topic no longer exists for her.
-      setErrorMessage(
-        err.code === '23503'
-          ? 'That subject or topic is no longer available. Please refresh the page and try again.'
-          : 'Could not save the task. Please try again.',
-      )
+      console.error('Could not save task:', err)
+      if (err.code === TASK_NOT_FOUND_CODE) {
+        setErrorMessage('This task no longer exists.')
+      } else if (err.code === '23503') {
+        // 23503 = foreign key violation: the subject or topic is gone or does not match.
+        setErrorMessage(
+          'That subject or topic is no longer available. Please refresh the page and try again.',
+        )
+      } else {
+        setErrorMessage('Could not save the task. Please try again.')
+      }
     } finally {
       setSaving(false)
     }
@@ -83,6 +105,7 @@ export default function TaskForm({ subjects, topics, onSubmit, onCancel }) {
           {subjectOptions.map((subject) => (
             <option key={subject.id} value={subject.id}>
               {subject.name}
+              {subject.is_archived ? ' (archived)' : ''}
             </option>
           ))}
         </select>
@@ -99,6 +122,7 @@ export default function TaskForm({ subjects, topics, onSubmit, onCancel }) {
           {topicOptions.map((topic) => (
             <option key={topic.id} value={topic.id}>
               {topic.name}
+              {topic.is_archived ? ' (archived)' : ''}
             </option>
           ))}
         </select>
@@ -142,7 +166,7 @@ export default function TaskForm({ subjects, topics, onSubmit, onCancel }) {
 
       <div className="form-actions span-2">
         <Button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : 'Add task'}
+          {saving ? 'Saving...' : submitLabel}
         </Button>
         <Button variant="soft" onClick={onCancel} disabled={saving}>
           Cancel

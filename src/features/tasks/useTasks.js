@@ -31,10 +31,25 @@ export function useTasks() {
     }
   }, [reloadCount])
 
+  // After an edit or status change, the server sends back the saved row.
+  // Swapping it in right away means the screen shows exactly what was saved,
+  // with no refetch and no moment where the old state is still visible.
+  function replaceTask(updatedTask) {
+    setTasks((current) =>
+      current.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+    )
+  }
+
+  function removeTask(id) {
+    setTasks((current) => current.filter((task) => task.id !== id))
+  }
+
   return {
     tasks,
     loading,
     error,
     reload: () => setReloadCount((count) => count + 1),
+    replaceTask,
+    removeTask,
   }
 }
