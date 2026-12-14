@@ -3,8 +3,17 @@ import { Plus } from 'lucide-react'
 import Button from '../components/ui/Button.jsx'
 import Mascot from '../components/mascot/Mascot.jsx'
 import TaskForm from '../features/tasks/TaskForm.jsx'
+import TaskFilters from '../features/tasks/TaskFilters.jsx'
 import TaskItem from '../features/tasks/TaskItem.jsx'
+import TaskSummary from '../features/tasks/TaskSummary.jsx'
 import { createTask, deleteTask, setTaskStatus, updateTask } from '../features/tasks/tasks.api.js'
+import {
+  DEFAULT_FILTERS,
+  filterTasks,
+  filtersAreDefault,
+  summarizeTasks,
+  taskMatchesFilters,
+} from '../features/tasks/taskFilters.js'
 import { sortTasks, TASK_NOT_FOUND_CODE } from '../features/tasks/taskRules.js'
 import { useTasks } from '../features/tasks/useTasks.js'
 import { useSubjects } from '../features/subjects/useSubjects.js'
@@ -18,9 +27,16 @@ export default function TasksPage() {
   const { topics, error: topicsError } = useTopics()
   const [showForm, setShowForm] = useState(false)
   const [notice, setNotice] = useState('')
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
 
   const today = todayLocal()
-  const sortedTasks = useMemo(() => sortTasks(tasks), [tasks])
+
+  // The summary always counts ALL tasks, so a filter can never hide an overdue task from it.
+  const summary = useMemo(() => summarizeTasks(tasks, today), [tasks, today])
+  const visibleTasks = useMemo(
+    () => sortTasks(filterTasks(tasks, filters, today)),
+    [tasks, filters, today],
+  )
 
   // Look up names by id so each row can show "Subject > Topic".
   const subjectNames = useMemo(
@@ -32,10 +48,24 @@ export default function TasksPage() {
     [topics],
   )
 
+  // After a save, tell her if the task just left the list because of her filters.
+  function noticeIfHidden(task) {
+    if (!taskMatchesFilters(task, filters, today)) {
+      setNotice(`"${task.title}" was saved, but your filters are hiding it.`)
+    }
+  }
+
   async function handleCreate(fields) {
-    await createTask(fields)
+    const created = await createTask(fields)
     reload()
     setShowForm(false)
+    noticeIfHidden(created)
+  }
+
+  // The summary chips apply one due-date filter and reset the rest, so the number
+  // on the chip is exactly the number of tasks shown. null clears the due filter.
+  function handleSummarySelect(dueFilter) {
+    setFilters(dueFilter ? { ...DEFAULT_FILTERS, due: dueFilter } : { ...filters, due: 'all' })
   }
 
   // Runs a task action. If the task no longer exists (for example it was deleted on
@@ -57,11 +87,13 @@ export default function TasksPage() {
   async function handleUpdate(id, fields) {
     const saved = await runTaskAction(() => updateTask(id, fields))
     replaceTask(saved)
+    noticeIfHidden(saved)
   }
 
   async function handleSetStatus(id, status) {
     const saved = await runTaskAction(() => setTaskStatus(id, status))
     replaceTask(saved)
+    noticeIfHidden(saved)
   }
 
   async function handleDelete(id) {
@@ -102,6 +134,25 @@ export default function TasksPage() {
         </p>
       )}
 
+      {!loading && !error && tasks.length > 0 && (
+        <>
+          <TaskSummary
+            summary={summary}
+            activeDueFilter={filters.due}
+            onSelect={handleSummarySelect}
+          />
+          <TaskFilters
+            filters={filters}
+            subjects={subjects}
+            tasks={tasks}
+            shownCount={visibleTasks.length}
+            totalCount={tasks.length}
+            onChange={setFilters}
+            onReset={() => setFilters(DEFAULT_FILTERS)}
+          />
+        </>
+      )}
+
       {loading && <p className="muted">Loading your tasks...</p>}
 
       {!loading && error && (
@@ -113,16 +164,24 @@ export default function TasksPage() {
         </div>
       )}
 
-      {!loading && !error && sortedTasks.length === 0 && (
+      {!loading && !error && tasks.length === 0 && (
         <div className="empty-state">
           <Mascot size={72} title="" />
           <p className="muted">No tasks yet. Tap &ldquo;New task&rdquo; to add your first one.</p>
         </div>
       )}
 
-      {!loading && !error && sortedTasks.length > 0 && (
+      {!loading && !error && tasks.length > 0 && visibleTasks.length === 0 && (
+        <p className="muted">
+          {filtersAreDefault(filters)
+            ? 'No open tasks right now. Change Status to Completed to see finished ones.'
+            : 'No tasks match these filters. Use "Reset filters" above to see everything again.'}
+        </p>
+      )}
+
+      {!loading && !error && visibleTasks.length > 0 && (
         <ul className="task-list">
-          {sortedTasks.map((task) => (
+          {visibleTasks.map((task) => (
             <TaskItem
               key={task.id}
               task={task}
