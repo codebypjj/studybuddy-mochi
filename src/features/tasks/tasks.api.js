@@ -1,13 +1,14 @@
 ﻿import { supabase } from '../../lib/supabaseClient.js'
 import { buildStatusChange, pickEditableFields, TASK_NOT_FOUND_CODE } from './taskRules.js'
+import { pickPlanFields } from './plannerRules.js'
 
 // Each function throws on failure, so callers decide how to show the error.
 // user_id is never sent: the database fills it in from the signed-in user.
 // planned_date / planned_start / planned_end belong to the Planner milestone,
-// so this file never reads or writes them.
+// so only setTaskPlan (below) writes them. Every other function leaves them alone.
 
 const TASK_COLUMNS =
-  'id, subject_id, topic_id, title, status, priority, due_date, notes, completed_at, created_at'
+  'id, subject_id, topic_id, title, status, priority, due_date, planned_date, planned_start, planned_end, notes, completed_at, created_at'
 
 // An update or delete that matches no row does NOT fail in Supabase: it just
 // changes nothing. We turn that into a real error so it can never look like success.
@@ -74,4 +75,19 @@ export async function deleteTask(id) {
 
   if (error) throw error
   if (!data || data.length === 0) throw taskNotFoundError()
+}
+
+// The Planner's only write. pickPlanFields drops everything except the three
+// planned_ columns, so status, due_date and the rest can never change from here.
+export async function setTaskPlan(id, change) {
+  const { data, error } = await supabase
+    .from('tasks')
+    .update(pickPlanFields(change))
+    .eq('id', id)
+    .select(TASK_COLUMNS)
+    .maybeSingle()
+
+  if (error) throw error
+  if (!data) throw taskNotFoundError()
+  return data
 }

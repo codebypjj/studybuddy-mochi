@@ -150,3 +150,11 @@ export function getPlanWarning(task, plannedDate) {
   if (!plannedDate || !task.due_date) return null
   return plannedDate > task.due_date ? 'This is after the due date.' : null
 }
+
+// The only columns the Planner may write. Anything else in the object is dropped,
+// so a plan change can never touch status, due_date, title, and so on.
+const PLAN_FIELDS = ['planned_date', 'planned_start', 'planned_end']
+
+export function pickPlanFields(change) {
+  return Object.fromEntries(PLAN_FIELDS.filter((key) => key in change).map((key) => [key, change[key]]))
+}
