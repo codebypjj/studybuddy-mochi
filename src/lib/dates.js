@@ -83,3 +83,11 @@ export function formatDateShort(dateString, today = todayLocal(), locale) {
     ...(sameYear ? {} : { year: 'numeric' }),
   })
 }
+
+// Monday of the week that contains the given date. Weeks start on Monday.
+// Day 0 (1970-01-01) was a Thursday, so "days since Monday" is (dayNumber + 3) mod 7.
+export function startOfWeek(dateString) {
+  const dayNumber = toDayNumber(dateString)
+  const daysSinceMonday = (((dayNumber + 3) % 7) + 7) % 7
+  return addDays(dateString, -daysSinceMonday)
+}
