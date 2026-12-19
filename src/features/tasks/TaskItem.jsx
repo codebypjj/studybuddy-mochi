@@ -1,8 +1,10 @@
 ﻿import { useState } from 'react'
-import { Pencil, Play, Trash2 } from 'lucide-react'
+import { CalendarClock, Pencil, Play, Trash2 } from 'lucide-react'
 import Button from '../../components/ui/Button.jsx'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx'
 import TaskForm from './TaskForm.jsx'
+import ReschedulePanel from './ReschedulePanel.jsx'
+import { canReschedule } from './taskReschedule.js'
 import {
   PRIORITY_LABELS,
   STATUS_LABELS,
@@ -27,13 +29,17 @@ export default function TaskItem({
 }) {
   const [editing, setEditing] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [rescheduling, setRescheduling] = useState(false)
   const [busy, setBusy] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [deleteError, setDeleteError] = useState('')
+  const [rescheduleError, setRescheduleError] = useState('')
 
   const dueState = getDueState(task, today)
   const dueText = describeDue(dueState, task.due_date, today)
   const isDone = task.status === 'completed'
+  const showReschedule = canReschedule(task)
+  const isOverdue = dueState.kind === 'overdue'
 
   // Complete, un-complete and start all share this. The buttons are disabled while
   // a request is running, and the guard below stops a second request from starting.
@@ -57,6 +63,36 @@ export default function TaskItem({
       await onUpdate(task.id, fields)
     }
     setEditing(false)
+  }
+
+  function toggleReschedule() {
+    setErrorMessage('')
+    setRescheduleError('')
+    setRescheduling((open) => !open)
+  }
+
+  // Only due_date is sent. The API allowlist keeps everything else untouched.
+  async function handleReschedule(newDate) {
+    if (busy) return
+    if (newDate === task.due_date) {
+      setRescheduling(false)
+      return
+    }
+    setRescheduleError('')
+    setBusy(true)
+    try {
+      await onUpdate(task.id, { due_date: newDate })
+      setRescheduling(false)
+    } catch (err) {
+      console.error('Could not reschedule task:', err)
+      setRescheduleError(
+        err.code === TASK_NOT_FOUND_CODE
+          ? MISSING_TASK_MESSAGE
+          : 'Could not reschedule the task. Please try again.',
+      )
+    } finally {
+      setBusy(false)
+    }
   }
 
   function openDeleteDialog() {
@@ -152,6 +188,32 @@ export default function TaskItem({
               </span>
             </Button>
           )}
+          {showReschedule && isOverdue && (
+            <Button
+              variant="soft"
+              disabled={busy}
+              aria-expanded={rescheduling}
+              aria-label={`Reschedule "${task.title}"`}
+              onClick={toggleReschedule}
+            >
+              <span className="btn-content">
+                <CalendarClock size={18} aria-hidden="true" />
+                Reschedule
+              </span>
+            </Button>
+          )}
+          {showReschedule && !isOverdue && (
+            <button
+              type="button"
+              className="icon-btn"
+              disabled={busy}
+              aria-expanded={rescheduling}
+              aria-label={`Reschedule "${task.title}"`}
+              onClick={toggleReschedule}
+            >
+              <CalendarClock size={20} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             className="icon-btn"
@@ -159,6 +221,7 @@ export default function TaskItem({
             aria-label={`Edit "${task.title}"`}
             onClick={() => {
               setErrorMessage('')
+              setRescheduling(false)
               setEditing(true)
             }}
           >
@@ -175,6 +238,17 @@ export default function TaskItem({
           </button>
         </div>
       </div>
+
+      {rescheduling && showReschedule && (
+        <ReschedulePanel
+          currentDate={task.due_date}
+          today={today}
+          busy={busy}
+          error={rescheduleError}
+          onSubmit={handleReschedule}
+          onCancel={() => setRescheduling(false)}
+        />
+      )}
 
       {errorMessage && (
         <p className="form-error task-error" role="alert">
