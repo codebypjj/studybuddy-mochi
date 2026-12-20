@@ -3,13 +3,14 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Button from '../components/ui/Button.jsx'
 import Mascot from '../components/mascot/Mascot.jsx'
 import PlannerTaskRow from '../features/planner/PlannerTaskRow.jsx'
+import WeekView from '../features/planner/WeekView.jsx'
 import { getCarriedOver, getNeedsPlan, getTasksForDate } from '../features/tasks/plannerRules.js'
 import { setTaskPlan, setTaskStatus } from '../features/tasks/tasks.api.js'
 import { TASK_NOT_FOUND_CODE } from '../features/tasks/taskRules.js'
 import { useTasks } from '../features/tasks/useTasks.js'
 import { useSubjects } from '../features/subjects/useSubjects.js'
 import { useTopics } from '../features/subjects/useTopics.js'
-import { addDays, formatDateShort, todayLocal } from '../lib/dates.js'
+import { addDays, formatDateShort, startOfWeek, todayLocal } from '../lib/dates.js'
 import '../features/tasks/tasks.css'
 import '../features/planner/planner.css'
 
@@ -18,10 +19,13 @@ export default function PlannerPage() {
   const { subjects, error: subjectsError } = useSubjects()
   const { topics, error: topicsError } = useTopics()
   const today = todayLocal()
+  const [view, setView] = useState('day')
   const [selectedDate, setSelectedDate] = useState(today)
   const [notice, setNotice] = useState('')
 
   const isToday = selectedDate === today
+  const weekStart = startOfWeek(selectedDate)
+  const isCurrentWeek = weekStart === startOfWeek(today)
 
   const dayTasks = useMemo(() => getTasksForDate(tasks, selectedDate), [tasks, selectedDate])
   const carriedOver = useMemo(() => getCarriedOver(tasks, today), [tasks, today])
@@ -59,6 +63,11 @@ export default function PlannerPage() {
   async function handleSetStatus(id, status) {
     const saved = await runTaskAction(() => setTaskStatus(id, status))
     replaceTask(saved)
+  }
+
+  function openDay(date) {
+    setSelectedDate(date)
+    setView('day')
   }
 
   function renderRow(task, variant) {
@@ -111,61 +120,138 @@ export default function PlannerPage() {
       {showContent && tasks.length === 0 && (
         <div className="empty-state">
           <Mascot size={72} title="" />
-          <p className="muted">
-            No tasks yet. Add some in My Tasks, then plan them here.
-          </p>
+          <p className="muted">No tasks yet. Add some in My Tasks, then plan them here.</p>
         </div>
       )}
 
       {showContent && tasks.length > 0 && (
         <>
-          <div className="planner-nav">
+          <div className="view-toggle">
             <button
               type="button"
-              className="icon-btn"
-              aria-label="Previous day"
-              onClick={() => setSelectedDate(addDays(selectedDate, -1))}
+              className="summary-chip"
+              aria-pressed={view === 'day'}
+              onClick={() => setView('day')}
             >
-              <ChevronLeft size={20} aria-hidden="true" />
+              Day
             </button>
-            <h2 className="planner-date">
-              {formatDateShort(selectedDate, today)}
-              {isToday && <span className="muted"> (today)</span>}
-            </h2>
             <button
               type="button"
-              className="icon-btn"
-              aria-label="Next day"
-              onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+              className="summary-chip"
+              aria-pressed={view === 'week'}
+              onClick={() => setView('week')}
             >
-              <ChevronRight size={20} aria-hidden="true" />
+              Week
             </button>
-            <Button variant="soft" disabled={isToday} onClick={() => setSelectedDate(today)}>
-              Today
-            </Button>
           </div>
 
-          {isToday && carriedOver.length > 0 && (
-            <section className="planner-section" aria-labelledby="carried-heading">
-              <h2 id="carried-heading">Carried over ({carriedOver.length})</h2>
-              <ul className="task-list">{carriedOver.map((task) => renderRow(task, 'carried'))}</ul>
-            </section>
+          {view === 'day' && (
+            <>
+              <div className="planner-nav">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Previous day"
+                  onClick={() => setSelectedDate(addDays(selectedDate, -1))}
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <h2 className="planner-date">
+                  {formatDateShort(selectedDate, today)}
+                  {isToday && <span className="muted"> (today)</span>}
+                </h2>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Next day"
+                  onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+                >
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+                <Button variant="soft" disabled={isToday} onClick={() => setSelectedDate(today)}>
+                  Today
+                </Button>
+              </div>
+
+              {isToday && carriedOver.length > 0 && (
+                <section className="planner-section" aria-labelledby="carried-heading">
+                  <h2 id="carried-heading">Carried over ({carriedOver.length})</h2>
+                  <ul className="task-list">
+                    {carriedOver.map((task) => renderRow(task, 'carried'))}
+                  </ul>
+                </section>
+              )}
+
+              <section className="planner-section" aria-labelledby="day-heading">
+                <h2 id="day-heading">{isToday ? 'Planned for today' : 'Planned for this day'}</h2>
+                {dayTasks.length === 0 ? (
+                  <p className="muted">Nothing planned for this day yet.</p>
+                ) : (
+                  <ul className="task-list">{dayTasks.map((task) => renderRow(task, 'day'))}</ul>
+                )}
+              </section>
+
+              {needsPlan.length > 0 && (
+                <section className="planner-section" aria-labelledby="needs-heading">
+                  <h2 id="needs-heading">Needs a plan ({needsPlan.length})</h2>
+                  <ul className="task-list">{needsPlan.map((task) => renderRow(task, 'needs'))}</ul>
+                </section>
+              )}
+            </>
           )}
 
-          <section className="planner-section" aria-labelledby="day-heading">
-            <h2 id="day-heading">{isToday ? 'Planned for today' : 'Planned for this day'}</h2>
-            {dayTasks.length === 0 ? (
-              <p className="muted">Nothing planned for this day yet.</p>
-            ) : (
-              <ul className="task-list">{dayTasks.map((task) => renderRow(task, 'day'))}</ul>
-            )}
-          </section>
+          {view === 'week' && (
+            <>
+              <div className="planner-nav">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Previous week"
+                  onClick={() => setSelectedDate(addDays(selectedDate, -7))}
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <h2 className="planner-date">
+                  {formatDateShort(weekStart, today)} &ndash;{' '}
+                  {formatDateShort(addDays(weekStart, 6), today)}
+                </h2>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Next week"
+                  onClick={() => setSelectedDate(addDays(selectedDate, 7))}
+                >
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+                <Button variant="soft" disabled={isCurrentWeek} onClick={() => setSelectedDate(today)}>
+                  Today
+                </Button>
+              </div>
 
-          {needsPlan.length > 0 && (
-            <section className="planner-section" aria-labelledby="needs-heading">
-              <h2 id="needs-heading">Needs a plan ({needsPlan.length})</h2>
-              <ul className="task-list">{needsPlan.map((task) => renderRow(task, 'needs'))}</ul>
-            </section>
+              {carriedOver.length > 0 && (
+                <p className="muted" role="status">
+                  {carriedOver.length} unfinished {carriedOver.length === 1 ? 'task was' : 'tasks were'}{' '}
+                  planned for earlier days.{' '}
+                  <button type="button" className="text-btn" onClick={() => openDay(today)}>
+                    Go to today
+                  </button>
+                </p>
+              )}
+
+              <WeekView
+                tasks={tasks}
+                weekStart={weekStart}
+                today={today}
+                onSelectDay={openDay}
+              />
+
+              {needsPlan.length > 0 && (
+                <p className="muted">
+                  {needsPlan.length} {needsPlan.length === 1 ? 'task needs' : 'tasks need'} a plan.
+                  Open a day to plan them.
+                </p>
+              )}
+            </>
           )}
         </>
       )}
