@@ -1,8 +1,174 @@
-﻿export default function PlannerPage() {
+﻿import { useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import Button from '../components/ui/Button.jsx'
+import Mascot from '../components/mascot/Mascot.jsx'
+import PlannerTaskRow from '../features/planner/PlannerTaskRow.jsx'
+import { getCarriedOver, getNeedsPlan, getTasksForDate } from '../features/tasks/plannerRules.js'
+import { setTaskPlan, setTaskStatus } from '../features/tasks/tasks.api.js'
+import { TASK_NOT_FOUND_CODE } from '../features/tasks/taskRules.js'
+import { useTasks } from '../features/tasks/useTasks.js'
+import { useSubjects } from '../features/subjects/useSubjects.js'
+import { useTopics } from '../features/subjects/useTopics.js'
+import { addDays, formatDateShort, todayLocal } from '../lib/dates.js'
+import '../features/tasks/tasks.css'
+import '../features/planner/planner.css'
+
+export default function PlannerPage() {
+  const { tasks, loading, error, reload, replaceTask } = useTasks()
+  const { subjects, error: subjectsError } = useSubjects()
+  const { topics, error: topicsError } = useTopics()
+  const today = todayLocal()
+  const [selectedDate, setSelectedDate] = useState(today)
+  const [notice, setNotice] = useState('')
+
+  const isToday = selectedDate === today
+
+  const dayTasks = useMemo(() => getTasksForDate(tasks, selectedDate), [tasks, selectedDate])
+  const carriedOver = useMemo(() => getCarriedOver(tasks, today), [tasks, today])
+  const needsPlan = useMemo(() => getNeedsPlan(tasks), [tasks])
+
+  const subjectNames = useMemo(
+    () => Object.fromEntries(subjects.map((subject) => [subject.id, subject.name])),
+    [subjects],
+  )
+  const topicNames = useMemo(
+    () => Object.fromEntries(topics.map((topic) => [topic.id, topic.name])),
+    [topics],
+  )
+
+  // If the task no longer exists (for example deleted on another device), refresh
+  // the list and say so. The error is passed on so the row can show its own message.
+  async function runTaskAction(action) {
+    setNotice('')
+    try {
+      return await action()
+    } catch (err) {
+      if (err.code === TASK_NOT_FOUND_CODE) {
+        reload()
+        setNotice('That task no longer exists, so the list was refreshed.')
+      }
+      throw err
+    }
+  }
+
+  async function handlePlan(id, change) {
+    const saved = await runTaskAction(() => setTaskPlan(id, change))
+    replaceTask(saved)
+  }
+
+  async function handleSetStatus(id, status) {
+    const saved = await runTaskAction(() => setTaskStatus(id, status))
+    replaceTask(saved)
+  }
+
+  function renderRow(task, variant) {
+    return (
+      <PlannerTaskRow
+        key={task.id}
+        task={task}
+        variant={variant}
+        today={today}
+        selectedDate={selectedDate}
+        subjectName={subjectNames[task.subject_id]}
+        topicName={topicNames[task.topic_id]}
+        onSetStatus={handleSetStatus}
+        onPlan={handlePlan}
+      />
+    )
+  }
+
+  const showContent = !loading && !error
+
   return (
     <div>
-      <h1>Planner</h1>
-      <p className="muted">Coming soon.</p>
+      <div className="page-header">
+        <h1>Planner</h1>
+      </div>
+
+      {(subjectsError || topicsError) && (
+        <p className="form-error" role="alert">
+          Could not load your subjects and topics, so subject names may be missing.
+        </p>
+      )}
+
+      {notice && (
+        <p className="muted" role="status">
+          {notice}
+        </p>
+      )}
+
+      {loading && <p className="muted">Loading your planner...</p>}
+
+      {!loading && error && (
+        <div role="alert">
+          <p className="form-error">Could not load your tasks.</p>
+          <Button variant="soft" onClick={reload}>
+            Try again
+          </Button>
+        </div>
+      )}
+
+      {showContent && tasks.length === 0 && (
+        <div className="empty-state">
+          <Mascot size={72} title="" />
+          <p className="muted">
+            No tasks yet. Add some in My Tasks, then plan them here.
+          </p>
+        </div>
+      )}
+
+      {showContent && tasks.length > 0 && (
+        <>
+          <div className="planner-nav">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Previous day"
+              onClick={() => setSelectedDate(addDays(selectedDate, -1))}
+            >
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <h2 className="planner-date">
+              {formatDateShort(selectedDate, today)}
+              {isToday && <span className="muted"> (today)</span>}
+            </h2>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Next day"
+              onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+            <Button variant="soft" disabled={isToday} onClick={() => setSelectedDate(today)}>
+              Today
+            </Button>
+          </div>
+
+          {isToday && carriedOver.length > 0 && (
+            <section className="planner-section" aria-labelledby="carried-heading">
+              <h2 id="carried-heading">Carried over ({carriedOver.length})</h2>
+              <ul className="task-list">{carriedOver.map((task) => renderRow(task, 'carried'))}</ul>
+            </section>
+          )}
+
+          <section className="planner-section" aria-labelledby="day-heading">
+            <h2 id="day-heading">{isToday ? 'Planned for today' : 'Planned for this day'}</h2>
+            {dayTasks.length === 0 ? (
+              <p className="muted">Nothing planned for this day yet.</p>
+            ) : (
+              <ul className="task-list">{dayTasks.map((task) => renderRow(task, 'day'))}</ul>
+            )}
+          </section>
+
+          {needsPlan.length > 0 && (
+            <section className="planner-section" aria-labelledby="needs-heading">
+              <h2 id="needs-heading">Needs a plan ({needsPlan.length})</h2>
+              <ul className="task-list">{needsPlan.map((task) => renderRow(task, 'needs'))}</ul>
+            </section>
+          )}
+        </>
+      )}
     </div>
   )
 }
