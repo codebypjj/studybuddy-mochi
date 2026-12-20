@@ -139,3 +139,9 @@ export function isSessionUnchanged(session, fields) {
     (session.notes ?? null) === fields.notes
   )
 }
+
+// Every session on one date, earliest start first. Used by the Planner views.
+// The input array is not changed.
+export function getSessionsForDate(sessions, date) {
+  return sortSessions(sessions.filter((session) => session.session_date === date))
+}
