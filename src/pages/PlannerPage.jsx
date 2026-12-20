@@ -2,8 +2,11 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Button from '../components/ui/Button.jsx'
 import Mascot from '../components/mascot/Mascot.jsx'
+import PlannerSessionRow from '../features/planner/PlannerSessionRow.jsx'
 import PlannerTaskRow from '../features/planner/PlannerTaskRow.jsx'
 import WeekView from '../features/planner/WeekView.jsx'
+import { getSessionsForDate } from '../features/reviewcenter/reviewSessionRules.js'
+import { useReviewSessions } from '../features/reviewcenter/useReviewSessions.js'
 import { getCarriedOver, getNeedsPlan, getTasksForDate } from '../features/tasks/plannerRules.js'
 import { setTaskPlan, setTaskStatus } from '../features/tasks/tasks.api.js'
 import { TASK_NOT_FOUND_CODE } from '../features/tasks/taskRules.js'
@@ -16,6 +19,7 @@ import '../features/planner/planner.css'
 
 export default function PlannerPage() {
   const { tasks, loading, error, reload, replaceTask } = useTasks()
+  const { sessions, error: sessionsError } = useReviewSessions()
   const { subjects, error: subjectsError } = useSubjects()
   const { topics, error: topicsError } = useTopics()
   const today = todayLocal()
@@ -28,6 +32,10 @@ export default function PlannerPage() {
   const isCurrentWeek = weekStart === startOfWeek(today)
 
   const dayTasks = useMemo(() => getTasksForDate(tasks, selectedDate), [tasks, selectedDate])
+  const daySessions = useMemo(
+    () => getSessionsForDate(sessions, selectedDate),
+    [sessions, selectedDate],
+  )
   const carriedOver = useMemo(() => getCarriedOver(tasks, today), [tasks, today])
   const needsPlan = useMemo(() => getNeedsPlan(tasks), [tasks])
 
@@ -87,6 +95,7 @@ export default function PlannerPage() {
   }
 
   const showContent = !loading && !error
+  const hasAnything = tasks.length > 0 || sessions.length > 0
 
   return (
     <div>
@@ -97,6 +106,12 @@ export default function PlannerPage() {
       {(subjectsError || topicsError) && (
         <p className="form-error" role="alert">
           Could not load your subjects and topics, so subject names may be missing.
+        </p>
+      )}
+
+      {sessionsError && (
+        <p className="form-error" role="alert">
+          Could not load your review center sessions, so they are not shown here.
         </p>
       )}
 
@@ -117,14 +132,14 @@ export default function PlannerPage() {
         </div>
       )}
 
-      {showContent && tasks.length === 0 && (
+      {showContent && !hasAnything && (
         <div className="empty-state">
           <Mascot size={72} title="" />
           <p className="muted">No tasks yet. Add some in My Tasks, then plan them here.</p>
         </div>
       )}
 
-      {showContent && tasks.length > 0 && (
+      {showContent && hasAnything && (
         <>
           <div className="view-toggle">
             <button
@@ -179,6 +194,23 @@ export default function PlannerPage() {
                   <ul className="task-list">
                     {carriedOver.map((task) => renderRow(task, 'carried'))}
                   </ul>
+                </section>
+              )}
+
+              {daySessions.length > 0 && (
+                <section className="planner-section" aria-labelledby="sessions-heading">
+                  <h2 id="sessions-heading">Review center ({daySessions.length})</h2>
+                  <ul className="task-list">
+                    {daySessions.map((session) => (
+                      <PlannerSessionRow
+                        key={session.id}
+                        session={session}
+                        subjectName={subjectNames[session.subject_id]}
+                        topicName={topicNames[session.topic_id]}
+                      />
+                    ))}
+                  </ul>
+                  <p className="muted">Edit these on the Review Center Schedule page.</p>
                 </section>
               )}
 
@@ -240,6 +272,7 @@ export default function PlannerPage() {
 
               <WeekView
                 tasks={tasks}
+                sessions={sessions}
                 weekStart={weekStart}
                 today={today}
                 onSelectDay={openDay}
