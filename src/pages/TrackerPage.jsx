@@ -4,6 +4,7 @@ import Button from '../components/ui/Button.jsx'
 import { useSubjects } from '../features/subjects/useSubjects.js'
 import { useTopics } from '../features/subjects/useTopics.js'
 import ActiveTimer from '../features/tracker/ActiveTimer.jsx'
+import StudyHistory from '../features/tracker/StudyHistory.jsx'
 import TimerStartForm from '../features/tracker/TimerStartForm.jsx'
 import UnfinishedPrompt from '../features/tracker/UnfinishedPrompt.jsx'
 import {
@@ -32,7 +33,8 @@ import '../features/tracker/tracker.css'
 const currentTime = () => Date.now()
 
 export default function TrackerPage() {
-  const { sessions, loading, error, reload, addSession, replaceSession } = useStudySessions()
+  const { sessions, loading, error, reload, addSession, replaceSession, removeSession } =
+    useStudySessions()
   const {
     subjects,
     loading: subjectsLoading,
@@ -203,6 +205,17 @@ export default function TrackerPage() {
       )}
 
       {renderContent()}
+
+      {!loading && !error && (
+        <StudyHistory
+          sessions={sessions}
+          subjects={subjects}
+          topics={topics}
+          onAdd={addSession}
+          onRemove={removeSession}
+          onReload={reload}
+        />
+      )}
     </div>
   )
 }
