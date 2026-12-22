@@ -53,10 +53,12 @@ begin
 end;
 $$;
 
+-- Remove default execution privileges.
 revoke all on function public.create_mock_exam(
   uuid, uuid, date, numeric, numeric, text, uuid[]
 ) from public, anon;
 
+-- Allow signed-in users to execute the function.
 grant execute on function public.create_mock_exam(
   uuid, uuid, date, numeric, numeric, text, uuid[]
 ) to authenticated;
