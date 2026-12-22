@@ -1,0 +1,40 @@
+﻿.exam-add {
+  margin-bottom: var(--space-3);
+}
+
+.exam-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exam-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-lavender);
+}
+
+.exam-main {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.exam-main p {
+  margin: 0;
+}
+
+.exam-title,
+.exam-percent {
+  font-weight: 700;
+}
+
+.exam-percent {
+  color: var(--color-purple);
+}
+
+.exam-notes {
+  font-size: 0.9rem;
+}
