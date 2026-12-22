@@ -44,10 +44,10 @@ export default function MockExamsPage() {
     return topic ? `${subject}: ${topic}` : subject
   }
 
-  async function handleCreate(fields) {
+  async function handleCreate(fields, incorrectTopicIds) {
     setNotice('')
     try {
-      const created = await createMockExam(fields)
+      const created = await createMockExam(fields, incorrectTopicIds)
       addExam(created)
       setShowForm(false)
       setNotice(`Saved: ${formatPercent(created)}.`)
@@ -157,6 +157,8 @@ export default function MockExamsPage() {
             key={exam.id}
             exam={exam}
             label={describe(exam)}
+            exams={exams}
+            topics={topics}
             onDelete={() => {
               setDeleteError('')
               setDeleting(exam)

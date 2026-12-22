@@ -14,6 +14,7 @@ export default function MockExamForm({ subjects, topics, onSubmit, onCancel }) {
     total: '',
     notes: '',
   }))
+  const [incorrectIds, setIncorrectIds] = useState([])
   const [errorMessage, setErrorMessage] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -23,6 +24,12 @@ export default function MockExamForm({ subjects, topics, onSubmit, onCancel }) {
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }))
+  }
+
+  function toggleIncorrect(id) {
+    setIncorrectIds((current) =>
+      current.includes(id) ? current.filter((other) => other !== id) : [...current, id],
+    )
   }
 
   async function handleSubmit(event) {
@@ -37,7 +44,7 @@ export default function MockExamForm({ subjects, topics, onSubmit, onCancel }) {
     }
 
     setSaving(true)
-    const message = await onSubmit(value)
+    const message = await onSubmit(value, incorrectIds)
     if (message) {
       setErrorMessage(message)
       setSaving(false)
@@ -50,9 +57,10 @@ export default function MockExamForm({ subjects, topics, onSubmit, onCancel }) {
         Subject
         <select
           value={form.subjectId}
-          onChange={(e) =>
+          onChange={(e) => {
             setForm((current) => ({ ...current, subjectId: e.target.value, topicId: '' }))
-          }
+            setIncorrectIds([]) // topics belong to one subject
+          }}
         >
           <option value="">Choose a subject</option>
           {subjects.map((subject) => (
@@ -108,6 +116,22 @@ export default function MockExamForm({ subjects, topics, onSubmit, onCancel }) {
           onChange={(e) => updateField('total', e.target.value)}
         />
       </label>
+
+      {topicOptions.length > 0 && (
+        <fieldset className="incorrect-topics span-2">
+          <legend>Topics you got items wrong in (optional)</legend>
+          {topicOptions.map((topic) => (
+            <label key={topic.id}>
+              <input
+                type="checkbox"
+                checked={incorrectIds.includes(topic.id)}
+                onChange={() => toggleIncorrect(topic.id)}
+              />
+              {topic.name}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       <label className="field span-2">
         Notes (optional)
