@@ -82,3 +82,6 @@ export function normalizeMockExamInput(form, today) {
     },
   }
 }
+
+export const MOCK_EXAM_NOT_FOUND_CODE = 'MOCK_EXAM_NOT_FOUND'
+export const MOCK_EXAM_SAVED_NOT_LOADED_CODE = 'MOCK_EXAM_SAVED_NOT_LOADED'
