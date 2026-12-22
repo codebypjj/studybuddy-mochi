@@ -1,0 +1,53 @@
+﻿.totals {
+  margin-top: var(--space-4);
+}
+
+.totals h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.05rem;
+}
+
+.totals h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 0.95rem;
+}
+
+.totals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.totals-item {
+  padding: var(--space-2);
+  border: 1px solid var(--color-lavender);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.totals-item dt {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.totals-item dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-purple);
+}
+
+.totals-subjects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.totals-subjects li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}

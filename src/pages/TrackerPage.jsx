@@ -5,6 +5,7 @@ import { useSubjects } from '../features/subjects/useSubjects.js'
 import { useTopics } from '../features/subjects/useTopics.js'
 import ActiveTimer from '../features/tracker/ActiveTimer.jsx'
 import StudyHistory from '../features/tracker/StudyHistory.jsx'
+import StudyTotals from '../features/tracker/StudyTotals.jsx'
 import TimerStartForm from '../features/tracker/TimerStartForm.jsx'
 import UnfinishedPrompt from '../features/tracker/UnfinishedPrompt.jsx'
 import {
@@ -205,6 +206,7 @@ export default function TrackerPage() {
       )}
 
       {renderContent()}
+      {!loading && !error && <StudyTotals sessions={sessions} subjects={subjects} />}
 
       {!loading && !error && (
         <StudyHistory
