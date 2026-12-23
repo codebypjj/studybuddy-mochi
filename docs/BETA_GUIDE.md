@@ -11,9 +11,9 @@ It needs an internet connection.
 
 ## Sign in
 
-Use the email and password you were given. Keep the password private.
+The first time, tap **Create an account** and use your own email and a password of at least 10 characters. Type the email carefully.
 
-There is no "forgot password" yet. If you can't get in, send a message and it will be reset for you.
+There is no "forgot password" yet. Save your password somewhere safe. If you can't get in, send a message.
 
 **Sign out** is in **Settings**. It signs you out on all your devices.
 

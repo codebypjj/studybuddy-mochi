@@ -41,7 +41,7 @@ export default function DashboardPage() {
   const tasksData = useTasks()
   const reviews = useReviewSessions()
   const study = useStudySessions()
-  const { subjects, error: subjectsError } = useSubjects()
+  const { subjects, loading: subjectsLoading, error: subjectsError } = useSubjects()
   const { topics, error: topicsError } = useTopics()
   const nowMs = useNow(false) // refreshes when she comes back to the tab
   const [busyId, setBusyId] = useState(null)
@@ -99,6 +99,12 @@ export default function DashboardPage() {
           <Mascot size={72} />
           <p className="muted">{getMascotMessage({ overdue, today: todayTasks })}</p>
         </div>
+      )}
+
+      {!subjectsLoading && !subjectsError && subjects.length === 0 && (
+        <p>
+          New here? <Link to="/subjects">Start by adding your subjects.</Link>
+        </p>
       )}
 
       {(subjectsError || topicsError) && (
