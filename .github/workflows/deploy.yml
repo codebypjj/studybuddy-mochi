@@ -1,0 +1,62 @@
+﻿name: Deploy to GitHub Pages
+
+# Manual only: pushing code never publishes it.
+# Run it from GitHub: Actions > Deploy to GitHub Pages > Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check the Supabase settings
+        run: |
+          node -e '
+            const url = process.env.VITE_SUPABASE_URL || ""
+            const key = process.env.VITE_SUPABASE_ANON_KEY || ""
+            const fail = (message) => { console.error(message); process.exit(1) }
+            if (!url.startsWith("https://")) fail("VITE_SUPABASE_URL is missing or not https")
+            if (!key) fail("VITE_SUPABASE_ANON_KEY is missing")
+            if (key.startsWith("sb_publishable_")) process.exit(0)
+            let role = ""
+            try { role = JSON.parse(Buffer.from(key.split(".")[1], "base64url")).role } catch {}
+            if (role !== "anon") fail("The key is not a public (anon or publishable) key. Do NOT use it.")
+          '
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
