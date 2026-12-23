@@ -1,0 +1,14 @@
+﻿.dashboard-section {
+  margin-top: var(--space-4);
+}
+
+.dashboard-section h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.05rem;
+}
+
+.dashboard-section a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
