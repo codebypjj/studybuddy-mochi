@@ -22,3 +22,13 @@
   gap: var(--space-3);
   margin-top: var(--space-3);
 }
+
+.login-intro,
+.login-help {
+  text-align: center;
+}
+
+.login-help {
+  margin-top: var(--space-3);
+  font-size: 0.9rem;
+}

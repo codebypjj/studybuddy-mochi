@@ -29,13 +29,6 @@ export default function AuthProvider({ children }) {
     user: session?.user ?? null,
     loading,
     signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
-    signUp: (email, password) =>
-      supabase.auth.signUp({
-        email,
-        password,
-        // Where a confirmation email link returns to, when confirmation is switched on.
-        options: { emailRedirectTo: window.location.origin + window.location.pathname },
-      }),
     signOut: () => supabase.auth.signOut(),
   }
 

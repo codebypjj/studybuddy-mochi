@@ -11,9 +11,9 @@ It needs an internet connection.
 
 ## Sign in
 
-The first time, tap **Create an account** and use your own email and a password of at least 10 characters. Type the email carefully.
+The administrator creates your account for you and sends your email and password privately. There is nothing to register: open the app, enter those details and tap **Sign in**.
 
-There is no "forgot password" yet. Save your password somewhere safe. If you can't get in, send a message.
+There is no "forgot password" yet, and you can't change your password in the app. Save it somewhere safe and don't share it. If you can't get in, send a message.
 
 **Sign out** is in **Settings**. It signs you out on all your devices.
 
@@ -39,6 +39,8 @@ There is no "forgot password" yet. Save your password somewhere safe. If you can
 - Studied without the timer? Tap **Add past session**.
 
 ## Mock exams
+
+Mock Exams keeps track of your **results** from exams you take elsewhere. It is not a practice exam: there are no questions to answer in the app.
 
 Tap **Add mock exam**, enter your score and the total, and tick any topics you missed. You will see the percentage, the change from your last attempt and suggested next steps. The suggestions are simple rules based on one result.
 
